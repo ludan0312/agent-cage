@@ -1,0 +1,4 @@
+#!/bin/sh
+xset -dpms s off s noblank
+setxkbmap us 2>/dev/null || true
+exec openbox-session

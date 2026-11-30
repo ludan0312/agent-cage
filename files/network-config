@@ -1,0 +1,13 @@
+version: 2
+ethernets:
+  any:
+    match:
+      name: "e*"
+    addresses: [10.99.0.10/24]
+    dhcp6: false
+    accept-ra: false
+    routes:
+      - to: default
+        via: 10.99.0.1
+    nameservers:
+      addresses: [10.99.0.1]

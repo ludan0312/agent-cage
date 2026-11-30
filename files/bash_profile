@@ -1,0 +1,4 @@
+# tty1 自动进图形界面
+if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
+  exec startx
+fi

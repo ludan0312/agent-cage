@@ -1,0 +1,2 @@
+# 开机自动开 Chromium，停在 claude.ai 待命
+chromium --no-first-run --disable-session-crashed-bubble --start-maximized https://claude.ai &

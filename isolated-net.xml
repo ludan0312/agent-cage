@@ -1,0 +1,5 @@
+<network>
+  <name>cage-isolated</name>
+  <bridge name='br-cage' stp='on' delay='0'/>
+  <mac address='52:54:00:c9:00:01'/>
+</network>

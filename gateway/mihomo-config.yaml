@@ -1,0 +1,68 @@
+# mihomo 网关配置：TUN 透明代理 + fake-ip DNS，LAN 客户端全程走代理
+# 填 __SUB_URL__ 为你的订阅链接
+mixed-port: 7890
+# 局域网设备把代理指向网关:7890（可选入口，透明代理不顺时可手动兜底）
+allow-lan: true
+bind-address: "*"
+mode: rule
+log-level: warning
+ipv6: false
+# 面板监听全网卡，方便桌面浏览器直接开；本机无敏感信息可配 secret，要配就加 secret: xxx
+external-controller: 0.0.0.0:9090
+# metacubexd 面板目录（装法见 README「坑位」一节）
+external-ui: ui
+
+tun:
+  enable: true
+  stack: mixed
+  device: tun0
+  auto-route: true
+  auto-detect-interface: true
+  dns-hijack:
+    - any:53
+
+dns:
+  enable: true
+  listen: 0.0.0.0:53
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  # 关键：启动阶段 mihomo 还没代理，DoH 必须走国内能直连的，否则订阅拉不下来（死锁）
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  proxy-server-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+
+proxy-providers:
+  sub:
+    type: http
+    url: "__SUB_URL__"
+    interval: 86400
+    # 关键：订阅拉取走直连（此时 PROXY 组是空的，走代理=鸡生蛋死锁）
+    proxy: DIRECT
+    path: ./providers/sub.yaml
+    health-check:
+      enable: true
+      url: http://www.gstatic.com/generate_204
+      interval: 300
+
+proxy-groups:
+  # filter 按你家机场的节点命名改——目的是把机场塞进来的「公告/虚假 info 节点」滤掉，
+  # 否则 select 组可能默认选到假节点，所有连接 TLS reset
+  - name: PROXY
+    type: select
+    filter: "日本·ISP"
+    use: [sub]
+  # AUTO 只放住宅/低欺诈分节点做故障转移；url-test 别放数据中心节点凑数
+  - name: AUTO
+    type: url-test
+    filter: "日本·ISP"
+    use: [sub]
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+
+rules:
+  - MATCH,AUTO
